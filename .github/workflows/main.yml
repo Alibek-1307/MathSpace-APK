@@ -1,0 +1,62 @@
+name: Build MathSpace Android APK (Capacitor)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Loyihani yuklab olish
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 o'rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 (Temurin) o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Loyiha papkasini aniqlash
+        id: find-dir
+        run: |
+          PKG=$(find . -maxdepth 3 -name "package.json" | head -n 1)
+          if [ -z "$PKG" ]; then
+            echo "package.json topilmadi! Arxivni ochib, ichidagi fayllarni yuklang."
+            exit 1
+          fi
+          DIR=$(dirname "$PKG")
+          echo "Topilgan papka: $DIR"
+          echo "workdir=$DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Kutubxonalarni o'rnatish
+        working-directory: ${{ steps.find-dir.outputs.workdir }}
+        run: npm install
+
+      - name: Android loyihasini tayyorlash va sinxronlash
+        working-directory: ${{ steps.find-dir.outputs.workdir }}
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx capacitor-assets generate --android || true
+          npx cap sync android
+
+      - name: Android APK yig'ish
+        working-directory: ${{ steps.find-dir.outputs.workdir }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tayyor APK faylini yuklash (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathSpace-v24-Android-APK
+          path: ${{ steps.find-dir.outputs.workdir }}/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30
