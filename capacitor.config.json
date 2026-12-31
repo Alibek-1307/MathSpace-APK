@@ -1,0 +1,12 @@
+{
+  "appId": "uz.mathspace.app",
+  "appName": "MathSpace",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#060a14"
+  }
+}

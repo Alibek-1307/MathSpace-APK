@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MathSpace" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <title>MathSpace — Algebra va Geometriya Platformasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+              }
+            }
+          }
+        };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="cyber-grid antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Runtime Error Banner (hidden unless unexpected JS error occurs) -->
+  <div id="global-error-banner" class="hidden fixed bottom-20 lg:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[100] sm:max-w-md rounded-xl bg-rose-950/95 border border-rose-500/50 p-4 text-xs text-rose-100 shadow-2xl">
+    <div class="font-bold text-rose-300 mb-1">Texnik ogohlantirish</div>
+    <div id="global-error-text" class="font-mono break-words"></div>
+    <button onclick="this.parentElement.classList.add('hidden')" class="mt-2 px-3 py-1 rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30">Yopish</button>
+  </div>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 h-[62px] sm:h-[70px] border-b border-slate-800/80 bg-[#060a14]/95 backdrop-blur-xl">
+    <div class="h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Sidebar Toggle + Logo -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="btn-toggle-sidebar" onclick="toggleSidebar()" title="Yon menyuni ochish/yopish" aria-label="Menyu"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('encyclopedia')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-emerald-400 p-[1px] shadow-lg shadow-cyan-500/15">
+            <div class="w-full h-full rounded-[11px] bg-[#060a14] flex items-center justify-center">
+              <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19L12 5l8 14H4z"/>
+                <circle cx="12" cy="14" r="2.1" class="fill-emerald-400 stroke-emerald-400"/>
+              </svg>
+            </div>
+          </div>
+          <div class="resp-hide-sm leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-[17px] tracking-tight bg-gradient-to-r from-white via-cyan-100 to-emerald-200 bg-clip-text text-transparent">MathSpace</span>
+              
+            </div>
+            <div class="text-[11px] text-slate-400">Matematika Ensiklopediyasi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Global Search -->
+      <div class="flex-1 min-w-0 max-w-2xl relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/>
+        </svg>
+        <input id="global-search" type="text" placeholder="Mavzu yoki formula qidirish..."
+          oninput="handleSearch(this.value)"
+          class="w-full pl-9 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-500/15 transition" />
+        <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm px-1">✕</button>
+      </div>
+
+      <!-- Right: Live Progress -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="resp-hide-md w-40">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="text-slate-300 font-medium">O‘zlashtirildi</span>
+            <span id="top-progress-text" class="font-mono font-bold text-emerald-300">0 / 1560</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="top-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <span id="top-progress-pct" class="resp-hide-xs font-mono text-xs font-bold px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0%</span>
+        <button id="btn-top-pricing" onclick="openPricingModal()" title="Pro va Premium tariflar"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 via-violet-500/20 to-cyan-500/20 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-400/40 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0 shadow-lg shadow-amber-500/10">
+          <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+          </svg>
+          <span>PRO</span>
+        </button>
+        <button id="btn-top-profile" onclick="switchView('profile')" title="Shaxsiy profil"
+          class="px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-100 text-xs font-semibold flex items-center gap-2 transition shrink-0">
+          <span id="top-profile-avatar" class="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-400 via-violet-500 to-emerald-400 text-[#060a14] font-extrabold text-[10px] flex items-center justify-center shrink-0">MS</span>
+          <span id="top-profile-label" class="resp-hide-sm max-w-[110px] truncate">Profil</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div class="flex min-h-[calc(100dvh-62px)] sm:min-h-[calc(100dvh-70px)] relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-30 lg:hidden"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-[62px] sm:top-[70px] left-0 z-30 h-[calc(100dvh-62px)] sm:h-[calc(100dvh-70px)] w-[284px] max-w-[85vw] bg-[#080e1b]/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col -translate-x-full lg:translate-x-0 shrink-0 pb-16 lg:pb-0">
+      <!-- Primary View Switcher -->
+      <div class="p-3.5 border-b border-slate-800/80 space-y-2 shrink-0">
+        <button id="view-btn-encyclopedia" onclick="switchView('encyclopedia')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span>Ensiklopediya</span>
+          <span id="sidebar-total-badge" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-slate-900/90 text-cyan-300 border border-slate-700/80">1560</span>
+        </button>
+
+        
+        <button id="view-btn-examples" onclick="switchView('examples')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 border border-transparent transition">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h10M4 17h14"/>
+          </svg>
+          <span>Misollar</span>
+          <span id="sb-examples-badge" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300">100×</span>
+        </button>
+
+        <button id="view-btn-problems" onclick="switchView('problems')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 border border-transparent transition">
+          <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16h6M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>
+          </svg>
+          <span>Masalalar</span>
+          <span id="sb-problems-badge" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300">100×</span>
+        </button>
+
+        <button id="view-btn-labs" onclick="switchView('labs')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 border border-transparent transition">
+          <svg class="w-4 h-4 text-violet-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+          </svg>
+          <span>Geometriya Lab</span>
+          <span class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-violet-500/15 text-violet-300">Chizma</span>
+        </button>
+
+        <button id="view-btn-quiz" onclick="switchView('quiz')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 border border-transparent transition">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Tezkor Test</span>
+          <span class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300">Quiz</span>
+        </button>
+
+        <button id="view-btn-sections" onclick="switchView('sections')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 border border-transparent transition">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span>Bo‘limlar</span>
+          <span class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300">26</span>
+        </button>
+
+        <button id="view-btn-books" onclick="switchView('books')"
+          class="hidden w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-200 hover:bg-amber-500/15 border border-amber-500/25 transition">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span>Kitoblar</span>
+          <span class="ml-auto text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30">SOVG‘A</span>
+        </button>
+
+        <button id="view-btn-pricing" onclick="openPricingModal()"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-200 bg-gradient-to-r from-amber-500/10 via-violet-500/10 to-cyan-500/10 hover:from-amber-500/20 hover:to-cyan-500/20 border border-amber-500/30 transition">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+          </svg>
+          <span>Tariflar</span>
+          <span class="ml-auto text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30">PRO</span>
+        </button>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <!-- Profile Section (below the collapsible panel) -->
+      <div class="p-3.5 border-t border-slate-800/80 shrink-0">
+        <button id="view-btn-profile" onclick="switchView('profile')"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800/70 border border-transparent transition">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+          </svg>
+          <span>Profil</span>
+          <span id="sb-profile-badge" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Kirish</span>
+        </button>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="px-4 py-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 shrink-0">
+        <span id="sidebar-quiz-stat" class="font-mono">Test: 0 urinish</span>
+        <button onclick="openResetModal()" class="text-rose-400 hover:text-rose-300 font-semibold transition">Tozalash</button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 min-w-0 px-3 sm:px-6 lg:px-9 xl:px-12 pt-4 pb-24 sm:pt-6 lg:py-8 max-w-[1680px] mx-auto w-full">
+
+      <!-- ============== VIEW 1: ENSIKLOPEDIYA ============== -->
+      <section id="view-encyclopedia" class="fade-in space-y-6">
+        <!-- Hero Stats Banner -->
+        <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+          <div class="absolute right-16 -bottom-12 w-44 h-44 rounded-full bg-violet-500/10 blur-3xl pointer-events-none"></div>
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6 relative">
+            <div class="space-y-2 max-w-3xl">
+              <div class="inline-flex items-center gap-2 text-xs font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-3 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                ALGEBRA VA GEOMETRIYA BAZASI
+              </div>
+              <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white tracking-tight leading-tight">MathSpace Bilimlar Ombori</h1>
+              <p class="text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-2xl">
+                Natural sonlardan matritsalar va 3D stereometriyagacha — har bir mavzuda sodda tilda nazariya, chuqur isbot, 100 ta bosqichli misol va interaktiv chizma laboratoriyalari.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+              <div class="rounded-2xl bg-slate-950/75 border border-slate-800/90 px-4 py-3 text-center min-w-[104px]">
+                <div id="stat-total-topics" class="font-mono text-xl font-extrabold text-cyan-300">1560</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Mavzular</div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/75 border border-slate-800/90 px-4 py-3 text-center min-w-[104px]">
+                <div class="font-mono text-xl font-extrabold text-violet-300">26</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Bo‘lim</div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/75 border border-slate-800/90 px-4 py-3 text-center min-w-[104px]">
+                <div id="stat-mastered" class="font-mono text-xl font-extrabold text-emerald-300">0</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">O‘rganildi</div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/75 border border-slate-800/90 px-4 py-3 text-center min-w-[104px] cursor-pointer hover:border-amber-500/40 transition" onclick="switchView('labs')">
+                <div class="font-mono text-xl font-extrabold text-amber-300">4+1</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Lab & Test</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters Toolbar -->
+        <div class="rounded-2xl bg-[#0b1221]/90 border border-slate-800/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400 font-semibold mr-1">Daraja:</span>
+            <button id="diff-btn-all" onclick="setDiffFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 transition">Barchasi</button>
+            <button id="diff-btn-easy" onclick="setDiffFilter(&quot;Boshlang'ich&quot;)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition">Boshlang‘ich</button>
+            <button id="diff-btn-mid" onclick="setDiffFilter(&quot;O'rta&quot;)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-amber-500/40 transition">O‘rta</button>
+            <button id="diff-btn-high" onclick="setDiffFilter('Yuqori')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-violet-500/40 transition">Yuqori</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-only-done" onclick="toggleDoneFilter()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition">
+              Faqat o‘rganilganlar
+            </button>
+            <span id="results-count" class="text-xs font-mono text-slate-300 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-xl">1560 ta topildi</span>
+          </div>
+        </div>
+
+        <!-- Active Section Header Banner (when filtered) -->
+        <div id="active-section-banner" class="hidden rounded-2xl bg-slate-900/90 border border-cyan-500/35 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div id="active-sec-branch" class="text-[11px] font-mono uppercase tracking-wider text-cyan-300"></div>
+            <div id="active-sec-title" class="text-base sm:text-lg font-bold text-white mt-0.5"></div>
+          </div>
+          <button onclick="selectSection(null)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100 transition">
+            Barcha bo‘limlar
+          </button>
+        </div>
+
+        <!-- Inline Geometry Labs Bar (shown for Geometry branch/sections) -->
+        <div id="geo-labs-inline-bar" class="hidden rounded-2xl bg-gradient-to-r from-violet-500/15 via-slate-900/95 to-emerald-500/15 border border-violet-500/30 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono font-bold text-violet-300 uppercase tracking-wider">Geometriya Laboratoriyalari (Chizmalar uchun)</div>
+            <p class="text-sm text-slate-300 mt-1">Mavzularni o‘rganish davomida shakllarni jonli chizib, o‘lchamlarini tekshirib ko‘ring.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button onclick="openGeoLab('plane')" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/35 text-xs font-semibold text-emerald-200 transition">📐 Planimetriya (2D)</button>
+            <button onclick="openGeoLab('stereo')" class="px-4 py-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/35 text-xs font-semibold text-violet-200 transition">🧊 Stereometriya (3D)</button>
+            <button onclick="openGeoLab('graph')" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/35 text-xs font-semibold text-cyan-200 transition">📈 Grafik Lab</button>
+          </div>
+        </div>
+
+        <!-- Topics Grid -->
+        <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="topics-empty" class="hidden glass-card rounded-2xl p-12 text-center">
+          <div class="text-3xl mb-3">🔍</div>
+          <div class="text-lg font-bold text-white">Hech qanday mavzu topilmadi</div>
+          <p class="text-sm text-slate-400 mt-1">Qidiruv so‘zini o‘zgartiring yoki filtrlarni tozalang.</p>
+          <button onclick="resetAllFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 text-sm font-semibold hover:bg-cyan-500/30 transition">Filtrlarni tozalash</button>
+        </div>
+
+        <!-- Load More Button -->
+        <div id="load-more-wrap" class="text-center pt-4 pb-2">
+          <button onclick="loadMoreTopics()" class="px-7 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sm font-semibold text-cyan-300 transition shadow-lg">
+            Yana mavzularni yuklash (<span id="remaining-count">0</span> ta qoldi)
+          </button>
+        </div>
+      </section>
+
+      
+      <!-- ============== VIEW 1B: MISOLLAR (100 TA / MAVZU) ============== -->
+      <section id="view-examples" class="hidden fade-in space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono font-bold text-emerald-300 uppercase tracking-wider">Alohida Mashqlar Bo‘limi</div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Misollar (har bir mavzuga 100 tadan)</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openReader(exViewState.topicId)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-300 transition">📖 Nazariyani o‘qish</button>
+              <button onclick="openTopicProblems(exViewState.topicId)" class="px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-semibold text-sky-200 transition">Masalalarga o‘tish (100) →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Bo‘lim</label>
+              <select id="exv-section-select" onchange="onCollectionSectionChange('examples', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-emerald-400"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Mavzu</label>
+              <select id="exv-topic-select" onchange="onCollectionTopicChange('examples', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-emerald-400"></select>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div id="exv-topic-meta" class="text-[11px] font-mono text-emerald-300"></div>
+              <div id="exv-topic-title" class="text-sm sm:text-base font-bold text-white mt-0.5"></div>
+            </div>
+            <div id="exv-topic-formula" class="font-mono text-xs text-cyan-200 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl break-words"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#0b1221]/90 border border-slate-800/80 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="exv-tab-all" onclick="setCollectionFilter('examples','all')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">Hammasi (100)</button>
+            <button id="exv-tab-easy" onclick="setCollectionFilter('examples','easy')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">Oson (1–35)</button>
+            <button id="exv-tab-medium" onclick="setCollectionFilter('examples','medium')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">O‘rta (36–70)</button>
+            <button id="exv-tab-hard" onclick="setCollectionFilter('examples','hard')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">Qiyin (71–100)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="exv-search" type="text" placeholder="Misol qidirish..." oninput="setCollectionSearch('examples', this.value)"
+              class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+            <button onclick="toggleCollectionAllSolutions('examples')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-300 transition">Yechimlarni ochish/yopish</button>
+            <span id="exv-info" class="text-xs font-mono text-slate-300"></span>
+          </div>
+        </div>
+
+        <div id="exv-list" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+
+        <div id="exv-more-wrap" class="text-center pt-2">
+          <button onclick="loadMoreCollection('examples')" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-semibold text-emerald-300 transition">
+            Yana 20 ta misol ko‘rsatish (<span id="exv-rem">80</span> ta qoldi)
+          </button>
+        </div>
+      </section>
+
+      <!-- ============== VIEW 1C: MASALALAR (100 TA / MAVZU) ============== -->
+      <section id="view-problems" class="hidden fade-in space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono font-bold text-sky-300 uppercase tracking-wider">Hayotiy va Matnli Masalalar</div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Masalalar (har bir mavzuga 100 tadan)</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openReader(prViewState.topicId)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-300 transition">📖 Nazariyani o‘qish</button>
+              <button onclick="openTopicExamples(prViewState.topicId)" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-semibold text-emerald-200 transition">Misollar (100) →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Bo‘lim</label>
+              <select id="prv-section-select" onchange="onCollectionSectionChange('problems', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-400"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Mavzu</label>
+              <select id="prv-topic-select" onchange="onCollectionTopicChange('problems', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-400"></select>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div id="prv-topic-meta" class="text-[11px] font-mono text-sky-300"></div>
+              <div id="prv-topic-title" class="text-sm sm:text-base font-bold text-white mt-0.5"></div>
+            </div>
+            <div id="prv-topic-formula" class="font-mono text-xs text-cyan-200 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl break-words"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#0b1221]/90 border border-slate-800/80 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="prv-tab-all" onclick="setCollectionFilter('problems','all')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">Hammasi (100)</button>
+            <button id="prv-tab-easy" onclick="setCollectionFilter('problems','easy')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">Oson (1–35)</button>
+            <button id="prv-tab-medium" onclick="setCollectionFilter('problems','medium')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">O‘rta (36–70)</button>
+            <button id="prv-tab-hard" onclick="setCollectionFilter('problems','hard')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold">Qiyin (71–100)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="prv-search" type="text" placeholder="Masala qidirish..." oninput="setCollectionSearch('problems', this.value)"
+              class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+            <button onclick="toggleCollectionAllSolutions('problems')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-300 transition">Yechimlarni ochish/yopish</button>
+            <span id="prv-info" class="text-xs font-mono text-slate-300"></span>
+          </div>
+        </div>
+
+        <div id="prv-list" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+
+        <div id="prv-more-wrap" class="text-center pt-2">
+          <button onclick="loadMoreCollection('problems')" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-semibold text-sky-300 transition">
+            Yana 20 ta masala ko‘rsatish (<span id="prv-rem">80</span> ta qoldi)
+          </button>
+        </div>
+      </section>
+
+      <!-- ============== VIEW 2: INTERAKTIV LABORATORIYALAR ============== -->
+      <section id="view-labs" class="hidden fade-in space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono font-bold text-violet-300 uppercase tracking-wider">Interaktiv Chizmalar va Kalkulyatorlar</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Geometriya & Algebra Laboratoriyalari</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="labtab-plane" onclick="switchLab('plane')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition">📐 Planimetriya (2D)</button>
+            <button id="labtab-stereo" onclick="switchLab('stereo')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:text-violet-300 transition">🧊 Stereometriya (3D)</button>
+            <button id="labtab-graph" onclick="switchLab('graph')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:text-cyan-300 transition">📈 Grafik Lab</button>
+            <button id="labtab-natural" onclick="switchLab('natural')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:text-amber-300 transition">ℕ Natural Sonlar</button>
+          </div>
+        </div>
+
+        <!-- LAB 1: Planimetriya Sandbox -->
+        <div id="labpanel-plane" class="grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in">
+          <div class="lg:col-span-4 xl:col-span-3 space-y-4">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="text-xs font-mono font-bold text-emerald-300 uppercase tracking-wider">Shakl tanlash</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="pl-shape-tri" onclick="setPlaneShape('tri')" class="py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition">Uchburchak</button>
+                <button id="pl-shape-rect" onclick="setPlaneShape('rect')" class="py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">To‘rtburchak</button>
+                <button id="pl-shape-circle" onclick="setPlaneShape('circle')" class="py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Doira</button>
+              </div>
+              <div id="pl-ctrl-a" class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span id="pl-label-a" class="text-slate-300">a katet</span><span id="pl-val-a" class="font-mono text-emerald-300 font-bold">6 sm</span></div>
+                <input id="pl-a" type="range" min="2" max="14" value="6" oninput="updatePlaneLab()" />
+              </div>
+              <div id="pl-ctrl-b" class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span id="pl-label-b" class="text-slate-300">b katet</span><span id="pl-val-b" class="font-mono text-emerald-300 font-bold">8 sm</span></div>
+                <input id="pl-b" type="range" min="2" max="14" value="8" oninput="updatePlaneLab()" />
+              </div>
+              <div id="pl-metrics" class="space-y-2 pt-2 border-t border-slate-800 text-xs font-mono"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 xl:col-span-9 glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3 px-1">
+              <span>PLANIMETRIYA MAYDONI (1 katak = 1 sm)</span>
+              <span id="pl-badge" class="text-emerald-300 font-bold">△ ABC</span>
+            </div>
+            <div class="relative w-full h-[270px] sm:h-[380px] lg:h-[490px] rounded-xl overflow-hidden bg-[#050914] border border-slate-800">
+              <canvas id="plane-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 2: Stereometriya 3D Lab -->
+        <div id="labpanel-stereo" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in">
+          <div class="lg:col-span-4 xl:col-span-3 space-y-4">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="text-xs font-mono font-bold text-violet-300 uppercase tracking-wider">3D Jism tanlash</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="st-shape-cube" onclick="setStereoShape('cube')" class="py-2 rounded-xl text-xs font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/35 transition">Kub</button>
+                <button id="st-shape-box" onclick="setStereoShape('box')" class="py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Parallelepiped</button>
+                <button id="st-shape-pyramid" onclick="setStereoShape('pyramid')" class="py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Piramida</button>
+                <button id="st-shape-cylinder" onclick="setStereoShape('cylinder')" class="py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Silindr</button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span id="st-label-a" class="text-slate-300">Qirra (a)</span><span id="st-val-a" class="font-mono text-violet-300 font-bold">5 sm</span></div>
+                <input id="st-a" type="range" min="2" max="10" value="5" oninput="updateStereoLab()" />
+              </div>
+              <div id="st-ctrl-b" class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span id="st-label-b" class="text-slate-300">Kenglik (b)</span><span id="st-val-b" class="font-mono text-violet-300 font-bold">4 sm</span></div>
+                <input id="st-b" type="range" min="2" max="10" value="4" oninput="updateStereoLab()" />
+              </div>
+              <div id="st-ctrl-c" class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span id="st-label-c" class="text-slate-300">Balandlik (h)</span><span id="st-val-c" class="font-mono text-violet-300 font-bold">6 sm</span></div>
+                <input id="st-c" type="range" min="2" max="10" value="6" oninput="updateStereoLab()" />
+              </div>
+              <button id="st-btn-auto" onclick="toggleStereoAuto()" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-violet-300 transition">
+                Avto-aylanish: Yoqilgan
+              </button>
+              <div id="st-metrics" class="space-y-2 pt-2 border-t border-slate-800 text-xs font-mono"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 xl:col-span-9 glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3 px-1">
+              <span>3D WIREFRAME PROYEKSIYA (Sichqoncha bilan aylantiring)</span>
+              <span id="st-badge" class="text-violet-300 font-bold">KUB</span>
+            </div>
+            <div class="relative w-full h-[270px] sm:h-[380px] lg:h-[490px] rounded-xl overflow-hidden bg-[#050914] border border-slate-800 cursor-grab active:cursor-grabbing touch-none">
+              <canvas id="stereo-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 3: Kvadrat Tenglama & Grafik Lab -->
+        <div id="labpanel-graph" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in">
+          <div class="lg:col-span-4 xl:col-span-3 space-y-4">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider">y = ax² + bx + c</div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span class="text-slate-300">a koeffitsiyent</span><span id="gr-val-a" class="font-mono text-cyan-300 font-bold">1</span></div>
+                <input id="gr-a" type="range" min="-4" max="4" step="0.5" value="1" oninput="updateGraphLab()" />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span class="text-slate-300">b koeffitsiyent</span><span id="gr-val-b" class="font-mono text-cyan-300 font-bold">-2</span></div>
+                <input id="gr-b" type="range" min="-8" max="8" step="1" value="-2" oninput="updateGraphLab()" />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span class="text-slate-300">c ozod had</span><span id="gr-val-c" class="font-mono text-cyan-300 font-bold">-3</span></div>
+                <input id="gr-c" type="range" min="-8" max="8" step="1" value="-3" oninput="updateGraphLab()" />
+              </div>
+              <div id="gr-metrics" class="space-y-2 pt-2 border-t border-slate-800 text-xs font-mono"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 xl:col-span-9 glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3 px-1">
+              <span>DEKART KOORDINATA TEKISLIGI</span>
+              <span id="graph-live-label" class="text-cyan-300 font-bold">y = x² - 2x - 3</span>
+            </div>
+            <div class="relative w-full h-[280px] sm:h-[390px] lg:h-[510px] rounded-xl overflow-hidden bg-[#050914] border border-slate-800">
+              <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 4: Natural Sonlar Lab -->
+        <div id="labpanel-natural" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in">
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider">Sonni Tahlil Qilish</div>
+            <h3 class="text-lg font-bold text-white">Tub ko‘paytuvchilar va bo‘linish belgilari</h3>
+            <div class="flex gap-2">
+              <input id="nat-input" type="number" min="2" max="9999999" value="360"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-amber-400" />
+              <button onclick="analyzeNatural()" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-sm font-semibold transition">Tahlil</button>
+            </div>
+            <div id="nat-result" class="space-y-3 text-sm"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider">Evklid Algoritmi</div>
+            <h3 class="text-lg font-bold text-white">EKUB va EKUK hisoblagich</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="gcd-a" type="number" min="1" max="999999" value="48"
+                class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-cyan-400" />
+              <input id="gcd-b" type="number" min="1" max="999999" value="18"
+                class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-cyan-400" />
+            </div>
+            <button onclick="calcGcdLcm()" class="w-full py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-sm font-semibold transition">Hisoblash va qadamlarni ko‘rish</button>
+            <div id="gcd-result" class="space-y-3 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== VIEW 3: TEZKOR TEST ============== -->
+      <section id="view-quiz" class="hidden fade-in space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider">Bilimni Tekshirish</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Tezkor Matematika Testi</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="qz-branch" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-amber-400">
+              <option value="all">Algebra + Geometriya</option>
+              <option value="algebra">Faqat Algebra</option>
+              <option value="geometriya">Faqat Geometriya</option>
+            </select>
+            <select id="qz-count" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-amber-400">
+              <option value="5">5 ta savol</option>
+              <option value="10" selected>10 ta savol</option>
+              <option value="15">15 ta savol</option>
+            </select>
+            <button onclick="startQuiz()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-semibold transition">Yangi test</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 sm:p-8 max-w-4xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800">
+            <div class="text-sm sm:text-base text-slate-200 font-medium">Natija: <span id="qz-current-score" class="font-mono font-bold text-emerald-400">0</span> / <span id="qz-total" class="font-mono">0</span></div>
+            <div class="text-xs sm:text-sm font-mono text-slate-400">Eng yaxshi natija: <span id="qz-best" class="text-amber-300 font-bold">0%</span></div>
+          </div>
+          <div id="qz-container" class="space-y-5"></div>
+          <div id="qz-summary" class="hidden mt-6 p-6 rounded-xl bg-gradient-to-r from-cyan-500/15 via-violet-500/15 to-emerald-500/15 border border-cyan-500/30 text-center">
+            <div id="qz-sum-title" class="text-xl font-extrabold text-white"></div>
+            <p id="qz-sum-desc" class="text-sm text-slate-300 mt-1.5"></p>
+            <button onclick="startQuiz()" class="mt-4 px-5 py-2.5 rounded-xl bg-cyan-500/20 text-cyan-200 border border-cyan-500/35 text-sm font-semibold hover:bg-cyan-500/30 transition">Yana urinib ko‘rish</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== VIEW 4: PROFIL ============== -->
+      <section id="view-profile" class="hidden fade-in space-y-6">
+        <!-- Local mode notice (hidden when Supabase or Python server is connected) -->
+        <div id="pf-offline-banner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-500/40 p-5 text-xs sm:text-sm text-amber-100 space-y-1.5">
+          <div class="font-bold text-amber-200">Lokal rejim (Supabase hali ulanmagan)</div>
+          <p class="leading-relaxed">
+            Internet ulanmagan yoki <span class="font-mono text-cyan-300">js/supabase-config.js</span> bo‘sh bo‘lgani uchun lokal rejim yoqildi.
+            Haqiqiy hisob va email tasdiqlash uchun internet ulangan bo‘lishi va <span class="font-mono text-cyan-300">js/supabase-config.js</span> to‘ldirilgan bo‘lishi kerak.
+          </p>
+        </div>
+
+        <!-- ==================== AUTH SECTION (LOGGED OUT) ==================== -->
+        <div id="pf-auth-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6 sm:p-8 space-y-5">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Shaxsiy kabinet</h2>
+                <span id="pf-auth-mode-badge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Yuklanmoqda...</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400">Ro‘yxatdan o‘tganingizda emailingizga oddiy tasdiqlash havolasi yuboriladi. Telefon va Telegram ixtiyoriy.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800">
+              <button id="pf-tab-login" type="button" onclick="switchAuthTab('login')"
+                class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition">
+                Kirish
+              </button>
+              <button id="pf-tab-register" type="button" onclick="switchAuthTab('register')"
+                class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white border border-transparent transition">
+                Ro‘yxatdan o‘tish
+              </button>
+            </div>
+
+            <div id="pf-auth-feedback" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold"></div>
+
+            <!-- Shown after signup when email confirmation link was sent -->
+            <div id="pf-pending-confirm-box" class="hidden rounded-xl bg-cyan-500/10 border border-cyan-500/35 p-4 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs text-cyan-100 leading-relaxed">
+                  <strong class="text-white">Pochtangizni tekshiring:</strong>
+                  <span id="pf-pending-confirm-email" class="font-mono text-cyan-300"></span> manziliga tasdiqlash havolasi yuborildi. Havolani bosgach tizimga kiring.
+                </div>
+                <button id="pf-pending-resend-btn" type="button" onclick="resendPendingSignupEmail()"
+                  class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-100 transition shrink-0 disabled:opacity-60">
+                  Havolani qayta yuborish
+                </button>
+              </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="pf-login-form" onsubmit="handleLoginSubmit(event)" novalidate class="space-y-4">
+              <div class="space-y-1.5">
+                <label for="pf-login-email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Email manzil</label>
+                <input id="pf-login-email" type="email" autocomplete="email" placeholder="ali@gmail.com"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/15 transition" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="pf-login-password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Parol</label>
+                <div class="relative flex items-center">
+                  <input id="pf-login-password" type="password" autocomplete="current-password" placeholder="Parolingizni kiriting"
+                    class="w-full px-4 pr-24 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/15 transition" />
+                  <button type="button" onclick="togglePasswordVisibility('pf-login-password', this)"
+                    class="absolute right-3 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 px-2 py-1">Ko‘rsatish</button>
+                </div>
+              </div>
+
+              <button id="pf-login-submit" type="submit"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-sm font-bold shadow-lg shadow-cyan-900/30 transition">
+                Tizimga kirish
+              </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="pf-register-form" onsubmit="handleRegisterSubmit(event)" novalidate class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="pf-reg-fullname" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Ism va familiya *</label>
+                  <input id="pf-reg-fullname" type="text" autocomplete="name" placeholder="Ali Valiyev"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition" />
+                  <p id="pf-reg-err-fullname" class="hidden text-xs text-rose-300 font-medium"></p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="pf-reg-email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Email manzil *</label>
+                  <input id="pf-reg-email" type="email" autocomplete="email" placeholder="ali@gmail.com"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition" />
+                  <p id="pf-reg-err-email" class="hidden text-xs text-rose-300 font-medium"></p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="pf-reg-password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Parol (min 6 belgi) *</label>
+                  <div class="relative flex items-center">
+                    <input id="pf-reg-password" type="password" autocomplete="new-password" placeholder="••••••••"
+                      class="w-full px-4 pr-20 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition" />
+                    <button type="button" onclick="togglePasswordVisibility('pf-reg-password', this)"
+                      class="absolute right-2.5 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 px-1.5 py-1">Ko‘rsatish</button>
+                  </div>
+                  <p id="pf-reg-err-password" class="hidden text-xs text-rose-300 font-medium"></p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="pf-reg-password2" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Parolni takrorlang *</label>
+                  <input id="pf-reg-password2" type="password" autocomplete="new-password" placeholder="••••••••"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition" />
+                  <p id="pf-reg-err-password2" class="hidden text-xs text-rose-300 font-medium"></p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="pf-reg-phone" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Telefon raqami (ixtiyoriy)</label>
+                  <input id="pf-reg-phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67"
+                    onblur="handlePhoneBlur(this)"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition" />
+                  <p id="pf-reg-err-phone" class="hidden text-xs text-rose-300 font-medium"></p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="pf-reg-tg" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Telegram username (ixtiyoriy)</label>
+                  <div class="relative flex items-center">
+                    <span class="absolute left-3.5 text-sm font-mono font-bold text-cyan-400 select-none">@</span>
+                    <input id="pf-reg-tg" type="text" autocomplete="username" placeholder="ali_valiyev"
+                      oninput="handleTgInput(this)"
+                      class="w-full pl-8 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 transition" />
+                  </div>
+                  <p id="pf-reg-err-tg" class="hidden text-xs text-rose-300 font-medium"></p>
+                </div>
+              </div>
+
+              <label id="pf-reg-import-row" class="hidden flex items-start gap-2.5 p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 cursor-pointer">
+                <input id="pf-reg-import-guest" type="checkbox" checked class="mt-0.5 accent-cyan-400" />
+                <span id="pf-reg-import-label" class="text-xs text-cyan-100 leading-relaxed">Ushbu brauzerdagi natijalarni yangi profilga ko‘chirish</span>
+              </label>
+
+              <button id="pf-reg-submit" type="submit"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white text-sm font-bold shadow-lg shadow-emerald-900/30 transition">
+                Ro‘yxatdan o‘tish
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Privacy & Persistence Info -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300">Maxfiylik va xavfsizlik</div>
+              <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <div class="flex gap-3">
+                  <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center font-bold shrink-0">1</span>
+                  <p><strong class="text-white">Yashirin baza:</strong> Ro‘yxatdan o‘tgan foydalanuvchilar boshqalarga ko‘rinmaydi. Har bir odam faqat o‘z profilini ko‘radi.</p>
+                </div>
+                <div class="flex gap-3">
+                  <span class="w-6 h-6 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center font-bold shrink-0">2</span>
+                  <p><strong class="text-white">Barcha brauzerlarda bitta baza:</strong> Ma’lumotlar <span class="font-mono text-cyan-200">Supabase (PostgreSQL)</span> bazasida saqlanadi. Boshqa brauzerdan email va parolingiz bilan kirsangiz, barcha natijalaringiz chiqadi.</p>
+                </div>
+                <div class="flex gap-3">
+                  <span class="w-6 h-6 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 flex items-center justify-center font-bold shrink-0">3</span>
+                  <p><strong class="text-white">Email tasdiqlash:</strong> Ro‘yxatdan o‘tganda yoki email o‘zgartirilganda tasdiqlash havolasi yuboriladi.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== AUTHENTICATED ACCOUNT SECTION ==================== -->
+        <div id="pf-account-section" class="hidden space-y-6">
+          <!-- Subscription Banner Card -->
+          <div class="rounded-2xl bg-gradient-to-r from-cyan-500/10 via-violet-500/15 to-amber-500/10 border border-amber-400/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-violet-500 to-cyan-400 p-[1px] shrink-0">
+                <div class="w-full h-full rounded-[11px] bg-[#0b1224] flex items-center justify-center">
+                  <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="pf-plan-title" class="text-sm sm:text-base font-extrabold text-white">Joriy tarif: Bepul</span>
+                  <span id="pf-plan-pill" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">FREE</span>
+                </div>
+                <p id="pf-plan-desc" class="text-xs sm:text-sm text-slate-300 mt-0.5">Barcha mavzular ochiq. Pro (2×) yoki Premium (3× + sovg‘a kitoblar) ga o‘ting.</p>
+              </div>
+            </div>
+            <button type="button" onclick="openPricingModal()"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-violet-500 hover:from-amber-400 hover:to-violet-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition shrink-0">
+              Tariflarni ko‘rish →
+            </button>
+          </div>
+
+          <!-- Certificates Card -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">🏅 Daraja Sertifikatlari</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Har bir darajani 100% tugatganingizda rasmiy PNG sertifikat yuklab olasiz (Boshlang‘ich — bepul).</p>
+              </div>
+            </div>
+            <div id="pf-certificates-list" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+          <!-- Hidden file input for avatar upload -->
+          <input id="pf-avatar-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleAvatarSelected(event)" />
+
+          <!-- Email Verification Alert Banner -->
+          <div id="pf-email-verify-banner" class="hidden rounded-2xl bg-amber-500/12 border border-amber-500/35 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1 min-w-0">
+                <div class="text-sm font-bold text-amber-200">Email manzilingiz hali tasdiqlanmagan</div>
+                <p id="pf-email-verify-desc" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button id="pf-resend-verify-btn" type="button" onclick="resendEmailVerification()"
+                  class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-100 transition disabled:opacity-60">
+                  Havolani qayta yuborish
+                </button>
+                <button type="button" onclick="checkEmailVerificationStatus()"
+                  class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-200 transition">
+                  Holatni tekshirish
+                </button>
+              </div>
+            </div>
+
+            <!-- Shown strictly in local test mode when SMTP isn't configured -->
+            <div id="pf-dev-verify-box" class="hidden rounded-xl bg-slate-950/85 border border-cyan-500/35 p-3.5 space-y-1.5">
+              <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300">Sinov rejimi (localhost) — Tasdiqlash havolasi</div>
+              <a id="pf-dev-verify-link" href="#" target="_blank" rel="noopener noreferrer"
+                class="block text-xs font-mono text-emerald-300 hover:text-emerald-200 underline break-all"></a>
+            </div>
+          </div>
+
+          <!-- Profile Hero Card -->
+          <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute right-20 -bottom-14 w-48 h-48 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+                <button type="button" onclick="triggerAvatarUpload()" title="Profil rasmini o‘zgartirish"
+                  class="group relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-cyan-400 via-violet-500 to-emerald-400 p-[2px] shadow-xl shadow-cyan-500/15 shrink-0 transition hover:scale-[1.03]">
+                  <div id="pf-hero-avatar-box" class="w-full h-full rounded-[14px] bg-[#070d1a] flex items-center justify-center overflow-hidden">
+                    <span class="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-cyan-300 via-white to-emerald-300 bg-clip-text text-transparent">MS</span>
+                  </div>
+                  <span class="absolute inset-[2px] rounded-[14px] bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[11px] font-bold text-white transition">
+                    Rasm
+                  </span>
+                </button>
+                <div class="space-y-2 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="pf-rank-badge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">Boshlang‘ich o‘quvchi</span>
+                    <span id="pf-email-status-badge" class="hidden text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Email tasdiqlangan ✓</span>
+                    <span id="pf-phone-status-badge" class="hidden text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Telefon tasdiqlangan ✓</span>
+                    <span id="pf-tg-status-badge" class="hidden text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-300">Telegram tasdiqlangan ✓</span>
+                    <span id="pf-sync-status" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Baza bilan sinxronlangan ✓</span>
+                  </div>
+                  <h2 id="pf-hero-name" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate">Foydalanuvchi profili</h2>
+                  <div id="pf-hero-contacts" class="flex flex-wrap items-center gap-2 text-xs text-slate-300"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button type="button" onclick="triggerAvatarUpload()" class="px-4 py-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-xs sm:text-sm font-semibold text-violet-200 transition">
+                  Rasm yuklash
+                </button>
+                <button type="button" onclick="copyProfileSummary()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-semibold text-cyan-300 transition">
+                  Nusxalash
+                </button>
+                <button type="button" onclick="handleLogout()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs sm:text-sm font-semibold text-rose-200 transition">
+                  Chiqish
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Learning Stats Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5 space-y-1">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">O‘rganilgan mavzu</div>
+              <div id="pf-stat-total" class="font-mono text-2xl font-extrabold text-emerald-300">0 / 1560</div>
+              <div id="pf-stat-pct" class="text-xs text-slate-400">0% bajarildi</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 space-y-1">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Algebra</div>
+              <div id="pf-stat-alg" class="font-mono text-2xl font-extrabold text-cyan-300">0 / 960</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2">
+                <div id="pf-bar-alg" class="h-full bg-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 space-y-1">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-violet-400">Geometriya</div>
+              <div id="pf-stat-geo" class="font-mono text-2xl font-extrabold text-violet-300">0 / 600</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2">
+                <div id="pf-bar-geo" class="h-full bg-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 space-y-1">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Test natijalari</div>
+              <div id="pf-stat-quiz-best" class="font-mono text-2xl font-extrabold text-amber-300">0%</div>
+              <div id="pf-stat-quiz-att" class="text-xs text-slate-400">0 ta urinish</div>
+            </div>
+          </div>
+
+          <!-- Edit Form + Right Summary Card -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-8 glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div>
+                  <h3 class="text-lg font-bold text-white">Shaxsiy ma’lumotlarni tahrirlash</h3>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Faqat o‘zingizga ko‘rinadi. Emailni almashtirsangiz, yangi tasdiqlash havolasi yuboriladi.</p>
+                </div>
+                <span id="pf-updated-at" class="text-[11px] font-mono text-slate-400">Saqlanmagan</span>
+              </div>
+
+              <div id="pf-feedback" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold"></div>
+
+              <form id="profile-form" onsubmit="saveProfile(event)" novalidate class="space-y-5">
+                <!-- Avatar upload row -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-slate-950/70 border border-slate-800/90">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 via-violet-500 to-emerald-400 p-[2px] shrink-0">
+                    <div id="pf-form-avatar-preview" class="w-full h-full rounded-[12px] bg-[#070d1a] flex items-center justify-center overflow-hidden">
+                      <span class="text-lg font-extrabold bg-gradient-to-r from-cyan-300 via-white to-emerald-300 bg-clip-text text-transparent">MS</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1 flex-1 min-w-0">
+                    <div class="text-xs font-bold text-white uppercase tracking-wider">Profil rasmi (Avatar)</div>
+                    <p class="text-[11px] text-slate-400">JPG, PNG yoki WEBP rasm yuklang (avtomatik 256×256 ga moslashtirilib bazaga saqlanadi).</p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <button type="button" onclick="triggerAvatarUpload()"
+                        class="px-3.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-semibold text-cyan-200 transition">
+                        Rasm tanlash
+                      </button>
+                      <button id="pf-avatar-remove-btn" type="button" onclick="removeProfileAvatar()"
+                        class="hidden px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/35 text-xs font-semibold text-rose-300 transition">
+                        Rasmni o‘chirish
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pro & Premium Maxsus Profil Ikonkalari -->
+                <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                      <div class="text-xs font-bold text-white">⚡ Pro va 👑 Premium Maxsus Profil Ikonkalari</div>
+                      <div class="text-[11px] text-slate-400">Obunachilar uchun maxsus ishlangan vektor ikonkalar</div>
+                    </div>
+                    <button type="button" onclick="openPricingModal()" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 transition">Tariflarni ko‘rish →</button>
+                  </div>
+                  <div id="pf-pro-avatar-grid" class="grid grid-cols-5 gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div class="space-y-1.5">
+                    <label for="pf-fullname" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Ism va familiya</label>
+                    <input id="pf-fullname" type="text" autocomplete="name" placeholder="Ali Valiyev"
+                      oninput="updateFormAvatarPreview()"
+                      class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/15 transition" />
+                    <p id="pf-err-fullname" class="hidden text-xs text-rose-300 font-medium"></p>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label for="pf-email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Email manzil</label>
+                    <input id="pf-email" type="email" autocomplete="email" placeholder="ali@gmail.com"
+                      class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/15 transition" />
+                    <p id="pf-err-email" class="hidden text-xs text-rose-300 font-medium"></p>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label for="pf-tg" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Telegram username (ixtiyoriy)</label>
+                    <div class="relative flex items-center">
+                      <span class="absolute left-3.5 text-sm font-mono font-bold text-cyan-400 select-none">@</span>
+                      <input id="pf-tg" type="text" autocomplete="username" placeholder="ali_valiyev"
+                        oninput="handleTgInput(this)"
+                        class="w-full pl-8 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/15 transition" />
+                    </div>
+                    <p id="pf-err-tg" class="hidden text-xs text-rose-300 font-medium"></p>
+                  </div>
+
+                  <div class="md:col-span-2 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <label for="pf-phone" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Telefon raqami (ixtiyoriy)</label>
+                      <span id="pf-phone-verified-pill" class="hidden text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+                        Telegram orqali tasdiqlangan ✓
+                      </span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                      <input id="pf-phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67"
+                        onblur="handlePhoneBlur(this)"
+                        class="flex-1 px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/15 transition" />
+                      <button id="pf-phone-tg-start-btn" type="button" onclick="startTelegramPhoneVerification()"
+                        class="px-4 py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs sm:text-sm font-bold text-sky-200 transition shrink-0 disabled:opacity-60">
+                        Telegram orqali tasdiqlash ↗
+                      </button>
+                    </div>
+                    <p id="pf-err-phone" class="hidden text-xs text-rose-300 font-medium"></p>
+
+                    <!-- Telegram Contact Phone Verification Box -->
+                    <div id="pf-phone-tg-box" class="hidden rounded-xl bg-slate-950/90 border border-sky-500/35 p-4 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider text-sky-300">Telegram va Telefon tasdiqlash (bitta tasdiqlash)</div>
+                        <button type="button" onclick="cancelTelegramPhoneVerification()"
+                          class="text-[11px] font-semibold text-slate-400 hover:text-slate-200">Yopish</button>
+                      </div>
+                      <p id="pf-phone-tg-status" class="text-xs text-slate-300 leading-relaxed">
+                        Telegram botda <strong>START</strong> bosing, so‘ng <strong>«📱 Telefon raqamimni yuborish»</strong> tugmasini bosing. Tasdiqlangach sahifa avtomatik yangilanadi.
+                      </p>
+                      <div class="flex flex-wrap items-center gap-2.5">
+                        <a id="pf-phone-tg-link" href="#" onclick="openTelegramBotPopup(event)"
+                          class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 transition">
+                          Telegram botni ochish ↗
+                        </a>
+                        <button type="button" onclick="checkTelegramPhoneVerificationNow()"
+                          class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-200 transition">
+                          Holatni tekshirish
+                        </button>
+                        <button type="button" onclick="reportPhoneNotLinkedToTelegram()"
+                          class="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-200 transition">
+                          Raqamim Telegramga ulanmagan
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="pf-submit-btn" type="submit"
+                      class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-sm font-bold shadow-lg shadow-cyan-900/30 transition disabled:opacity-60">
+                      Ma’lumotlarni saqlash
+                    </button>
+                    <button type="button" onclick="resetProfileForm()"
+                      class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+                      Bekor qilish
+                    </button>
+                  </div>
+                  <button type="button" onclick="toggleClearProfileConfirm(true)"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15 border border-rose-500/25 transition">
+                    Hisobni o‘chirish
+                  </button>
+                </div>
+              </form>
+
+              <!-- Inline 2-step delete confirmation with password check -->
+              <div id="pf-clear-confirm" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/35 p-4 space-y-3">
+                <div class="text-xs sm:text-sm text-rose-100">
+                  Hisobingiz va barcha natijalaringiz bazadan butunlay o‘chiriladi. Tasdiqlash uchun parolingizni kiriting:
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="pf-delete-password" type="password" placeholder="Joriy parolingiz"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();confirmClearProfile();}"
+                    class="flex-1 px-3.5 py-2 rounded-lg bg-slate-950/90 border border-rose-500/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleClearProfileConfirm(false)" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Bekor qilish</button>
+                    <button type="button" onclick="confirmClearProfile()" class="px-3.5 py-2 rounded-lg bg-rose-500/30 hover:bg-rose-500/40 border border-rose-500/40 text-xs font-bold text-rose-100">Ha, o‘chirish</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Private ID Card -->
+            <div class="lg:col-span-4 space-y-5">
+              <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider">Shaxsiy karta</div>
+                  <div id="pf-card-avatar" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                    <span class="text-sm font-extrabold text-cyan-200">MS</span>
+                  </div>
+                </div>
+                <div class="space-y-3 text-sm">
+                  <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3.5">
+                    <div class="text-[11px] font-mono text-slate-400">Ism va familiya</div>
+                    <div id="pf-card-name" class="text-white font-semibold mt-0.5 break-words">—</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-mono text-slate-400">Email</span>
+                      <span id="pf-card-email-state" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Tasdiqlangan ✓</span>
+                    </div>
+                    <div id="pf-card-email" class="text-cyan-200 font-mono text-xs sm:text-sm break-all">—</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-mono text-slate-400">Telegram username</span>
+                      <span id="pf-card-tg-state" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/35">Tasdiqlangan ✓</span>
+                    </div>
+                    <div id="pf-card-tg" class="text-violet-200 font-mono text-xs sm:text-sm break-all">—</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-mono text-slate-400">Telefon raqami</span>
+                      <span id="pf-card-phone-state" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Tasdiqlangan ✓</span>
+                    </div>
+                    <div id="pf-card-phone" class="text-emerald-200 font-mono text-xs sm:text-sm break-words">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-950/70 border border-slate-800/90 p-5 text-xs text-slate-400 leading-relaxed space-y-1.5">
+                <div class="font-bold text-slate-200">Maxfiylik kafolati</div>
+                <p>Boshqa foydalanuvchilar ro‘yxati butunlay yashirilgan. Barcha ma’lumotlaringiz <span class="font-mono text-slate-300">Supabase (PostgreSQL + RLS)</span> bazasida maxfiy saqlanadi va boshqa brauzerdan kirganingizda ham saqlanib qoladi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==================== VIEW: BO'LIMLAR (26) FULL-SCREEN ==================== -->
+      <section id="view-sections" class="hidden space-y-6 fade-in">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-[11px] font-mono font-bold text-cyan-300 mb-2">
+                26 TA BO‘LIM • 1 560 TA MAVZU
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Barcha Matematika Bo‘limlari</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Kerakli bo‘limni tanlang — barcha mavzular to‘liq va bepul ochiladi.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="secv-branch-all" type="button" onclick="setSectionsMainBranch('all')" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 text-xs font-bold transition">Hammasi (26)</button>
+              <button id="secv-branch-algebra" type="button" onclick="setSectionsMainBranch('algebra')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Algebra (16)</button>
+              <button id="secv-branch-geometriya" type="button" onclick="setSectionsMainBranch('geometriya')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Geometriya (10)</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+            <span class="text-xs text-slate-400 mr-1">Daraja:</span>
+            <button id="secv-diff-all" type="button" onclick="setSectionsMainDiff('all')" class="px-3.5 py-2 rounded-xl bg-violet-500/20 text-violet-200 border border-violet-500/40 text-xs font-bold transition">Barcha darajalar</button>
+            <button id="secv-diff-easy" type="button" onclick="setSectionsMainDiff(&quot;Boshlang'ich&quot;)" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Boshlang‘ich</button>
+            <button id="secv-diff-med" type="button" onclick="setSectionsMainDiff(&quot;O'rta&quot;)" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">O‘rta</button>
+            <button id="secv-diff-hard" type="button" onclick="setSectionsMainDiff('Yuqori')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Yuqori</button>
+          </div>
+        </div>
+
+        <div id="sections-main-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== VIEW: PREMIUM SOVG'A KITOBLAR ==================== -->
+      <section id="view-books" class="hidden space-y-6 fade-in">
+        <div class="rounded-3xl bg-gradient-to-r from-amber-500/15 via-violet-500/15 to-cyan-500/15 border border-amber-400/35 p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-mono font-bold text-amber-200">
+                  👑 PREMIUM SOVG‘A KUTUBXONASI
+                </span>
+                <span id="books-count-badge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-900/90 text-slate-300 border border-slate-700">0 ta kitob</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">MathSpace Kitoblar To‘plami</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Premium obunachilar uchun maxsus elektron kitoblar — ilova ichida o‘qing yoki qurilmangizga yuklab oling.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="refreshBooksFromServer(true)" title="Yangilash"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">
+                ↻ Yangilash
+              </button>
+              <button id="books-admin-add-btn" type="button" onclick="openBookAdminModal()"
+                class="hidden px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-violet-500 hover:from-amber-300 hover:to-violet-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/25 transition">
+                + Yangi kitob qo‘shish
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Category Filter -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-4 border-t border-slate-800/80">
+            <div class="relative w-full lg:max-w-sm">
+              <input id="books-search" type="text" oninput="setBooksSearch(this.value)" placeholder="Kitob nomi yoki muallif bo‘yicha qidirish..."
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="bk-cat-all" type="button" onclick="setBooksCategory('all')" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/45 text-xs font-bold transition">Hammasi</button>
+              <button id="bk-cat-Algebra" type="button" onclick="setBooksCategory('Algebra')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Algebra</button>
+              <button id="bk-cat-Geometriya" type="button" onclick="setBooksCategory('Geometriya')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Geometriya</button>
+              <button id="bk-cat-Olimpiada" type="button" onclick="setBooksCategory('Olimpiada')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Olimpiada</button>
+              <button id="bk-cat-Analiz" type="button" onclick="setBooksCategory('Analiz')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Analiz</button>
+              <button id="bk-cat-Spravochnik" type="button" onclick="setBooksCategory('Spravochnik')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Spravochnik</button>
+              <button id="bk-cat-Boshqa" type="button" onclick="setBooksCategory('Boshqa')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-semibold transition">Boshqa</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="books-locked-banner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-sm text-amber-100">🔒 Kitoblarni o‘qish va yuklab olish uchun <strong>Premium</strong> obunasini faollashtiring.</div>
+          <button type="button" onclick="openPricingModal('premium')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">Premium olish →</button>
+        </div>
+
+        <div id="books-empty-state" class="hidden rounded-3xl glass-card border border-slate-800 p-10 text-center space-y-3">
+          <div class="text-4xl">📚</div>
+          <h3 id="books-empty-title" class="text-lg font-extrabold text-white">Hozircha kitoblar qo‘shilmagan</h3>
+          <p id="books-empty-desc" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto"></p>
+          <div class="pt-2">
+            <button id="books-empty-add-btn" type="button" onclick="openBookAdminModal()"
+              class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-violet-500 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition">
+              + Birinchi kitobni qo‘shish
+            </button>
+          </div>
+        </div>
+
+        <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (< 1024px) ==================== -->
+  <nav id="mobile-bottom-nav" aria-label="Asosiy menyu"
+    class="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-slate-800/90 bg-[#060a14]/95 backdrop-blur-xl px-1.5 pt-1.5">
+    <div class="grid grid-cols-6 gap-0.5 max-w-xl mx-auto">
+      <button id="mob-nav-encyclopedia" onclick="switchView('encyclopedia')"
+        class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-cyan-300 bg-cyan-500/15 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5 leading-none">Kitob</span>
+      </button>
+      <button id="mob-nav-examples" onclick="switchView('examples')"
+        class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h10M4 17h14"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5 leading-none">Misol</span>
+      </button>
+      <button id="mob-nav-problems" onclick="switchView('problems')"
+        class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5 leading-none">Masala</span>
+      </button>
+      <button id="mob-nav-labs" onclick="switchView('labs')"
+        class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5 leading-none">Lab</span>
+      </button>
+      <button id="mob-nav-quiz" onclick="switchView('quiz')"
+        class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5 leading-none">Test</span>
+      </button>
+      <button id="mob-nav-profile" onclick="switchView('profile')"
+        class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5 leading-none">Profil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== THEORY READER MODAL ==================== -->
+  <div id="reader-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-0 bg-[#070d1a]" onclick="if(event.target===this) closeReader()">
+    <div id="reader-dialog" class="w-full h-[100dvh] max-w-full max-h-[100dvh] flex flex-col overflow-hidden bg-[#070d1a] transition-all duration-200">
+      <!-- Slim Sticky Reader Header (56px) -->
+      <div class="h-14 px-3 sm:px-6 border-b border-slate-800/90 flex items-center justify-between gap-2 sm:gap-3 bg-[#0a1224] shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button onclick="closeReader()" title="Ensiklopediyaga qaytish"
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+            <span>←</span>
+            <span class="resp-hide-sm">Orqaga</span>
+          </button>
+          <span id="rd-branch-badge" class="resp-hide-md text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg uppercase shrink-0"></span>
+          <span id="rd-code" class="resp-hide-sm text-xs font-mono text-slate-400 shrink-0"></span>
+          <span id="rd-top-title" class="text-sm font-bold text-white truncate"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-xl p-0.5">
+            <button onclick="adjustReaderFont(-1)" title="Matnni kichraytirish" class="px-2 py-1 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition">A−</button>
+            <button onclick="adjustReaderFont(1)" title="Matnni kattalashtirish" class="px-2 py-1 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition">A+</button>
+          </div>
+          <div class="resp-hide-sm flex items-center gap-1">
+            <button onclick="navReader(-1)" title="Oldingi mavzu" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-bold transition">←</button>
+            <button onclick="navReader(1)" title="Keyingi mavzu" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-bold transition">→</button>
+          </div>
+          <button id="rd-btn-master-top" onclick="toggleCurrentMastered()" title="O‘rganildi deb belgilash"
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0"></button>
+          <button id="rd-btn-fullscreen" onclick="toggleReaderFullscreen()" title="Ixcham oyna rejimi"
+            class="resp-hide-sm px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-cyan-300 transition text-xs font-mono">⤡</button>
+          <button onclick="closeReader()" title="Yopish"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white transition text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Full-Height Scrollable Reading Canvas -->
+      <div id="rd-content-scroll" class="flex-1 min-h-0 overflow-y-auto px-3.5 sm:px-8 lg:px-10 pb-8 reader-prose bg-[#070d1a]"></div>
+
+      <!-- Mobile Reader Bottom Navigation Bar -->
+      <div class="sm:hidden safe-bottom px-3 pt-2 border-t border-slate-800/90 bg-[#0a1224] flex items-center justify-between gap-2 shrink-0">
+        <button onclick="navReader(-1)" class="flex-1 py-2.5 rounded-xl bg-slate-900 active:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition">← Oldingi mavzu</button>
+        <button onclick="navReader(1)" class="flex-1 py-2.5 rounded-xl bg-slate-900 active:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition">Keyingi mavzu →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRM MODAL ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="if(event.target===this) closeResetModal()">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-700 bg-[#0b1221]">
+      <h3 class="text-lg font-bold text-white">Natijalarni tozalash</h3>
+      <p class="text-sm text-slate-300 leading-relaxed">Barcha o‘rganilgan mavzular, o‘rganish rejasi belgilari va test natijalari o‘chiriladi. Davom etasizmi?</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200 transition">Bekor qilish</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-sm font-semibold text-rose-200 transition">Ha, tozalash</button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- ==================== PRICING & PAYMENT MODAL (PRO / PREMIUM) ==================== -->
+  <div id="pricing-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md" onclick="if(event.target===this) closePricingModal()">
+    <div class="relative w-full max-w-5xl max-h-[94dvh] rounded-3xl bg-[#080f1e] border border-slate-700/80 shadow-2xl shadow-cyan-950/50 flex flex-col overflow-hidden fade-in">
+      <!-- Top Gradient Accent -->
+      <div class="h-1 w-full bg-gradient-to-r from-cyan-400 via-violet-500 to-amber-400 shrink-0"></div>
+
+      <!-- Sticky Modal Header -->
+      <div class="px-4 sm:px-7 py-3.5 sm:py-4 border-b border-slate-800/90 bg-[#0a1326]/95 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-violet-500 to-cyan-400 flex items-center justify-center text-slate-950 shrink-0">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold text-white truncate">MathSpace Tariflar</div>
+            <div class="text-[11px] text-slate-400 truncate">Pro va Premium obuna imkoniyatlari</div>
+          </div>
+        </div>
+        <button type="button" onclick="closePricingModal()" title="Yopish"
+          class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white flex items-center justify-center text-sm font-bold transition shrink-0">✕</button>
+      </div>
+
+      <!-- Scrollable Modal Body -->
+      <div id="pricing-modal-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5 sm:py-7">
+
+        <!-- STEP 1: PLANS COMPARISON -->
+        <div id="pricing-step-plans" class="space-y-6">
+          <div class="text-center max-w-2xl mx-auto space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-[11px] font-mono font-bold text-violet-300">
+              <span>✦</span> MATHSPACE OBUNA REJALARI
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">O‘zingizga mos tarifni tanlang</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Avval necha oylik obuna olishingizni belgilang. Faol obuna tugagach boshqa tarifga o‘tishingiz mumkin.
+            </p>
+
+            <!-- Active Subscription Lock Banner -->
+            <div id="bill-active-sub-banner" class="hidden text-left rounded-2xl bg-emerald-500/10 border border-emerald-500/40 p-4 space-y-1">
+              <div id="bill-active-sub-title" class="text-sm font-extrabold text-emerald-300">Faol obunangiz</div>
+              <div id="bill-active-sub-desc" class="text-xs text-emerald-100/90 leading-relaxed"></div>
+            </div>
+
+            <!-- Duration Selector (Months) -->
+            <div id="bill-duration-picker" class="pt-2 flex flex-col items-center gap-2.5">
+              <div class="inline-flex flex-wrap justify-center items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+                <button id="bill-dur-1" type="button" onclick="setBillingMonths(1)"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/45 transition">
+                  1 oy
+                </button>
+                <button id="bill-dur-3" type="button" onclick="setBillingMonths(3)"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent transition flex items-center gap-1.5">
+                  <span>3 oy</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">-10%</span>
+                </button>
+                <button id="bill-dur-6" type="button" onclick="setBillingMonths(6)"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent transition flex items-center gap-1.5">
+                  <span>6 oy</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">-15%</span>
+                </button>
+                <button id="bill-dur-12" type="button" onclick="setBillingMonths(12)"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent transition flex items-center gap-1.5">
+                  <span>12 oy</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">-20%</span>
+                </button>
+              </div>
+              <div class="inline-flex items-center gap-2 text-xs text-slate-400">
+                <span>Boshqa muddat:</span>
+                <button type="button" onclick="stepBillingMonths(-1)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold transition">−</button>
+                <span id="bill-custom-months-label" class="font-mono font-bold text-cyan-200 min-w-[44px] text-center">1 oy</span>
+                <button type="button" onclick="stepBillingMonths(1)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold transition">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Pricing Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+
+            <!-- FREE CARD -->
+            <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Boshlang‘ich</span>
+                  <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">JORIY TARIF</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-white">Bepul</h3>
+                  <p class="text-xs text-slate-400 mt-1">Platforma bilan tanishish va kundalik takrorlash uchun</p>
+                </div>
+                <div class="pt-1 pb-2 border-b border-slate-800/90">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono">0 so‘m</div>
+                  <div class="text-xs text-slate-400 mt-0.5">doimiy bepul</div>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                  <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span><span>Asosiy ensiklopediya mavzulari</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span><span>Har bir mavzudan boshlang‘ich misollar</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span><span>2D Planimetriya laboratoriyasi</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span><span>Shaxsiy profil va natijalarni saqlash</span></li>
+                  <li class="flex items-start gap-2.5 text-slate-500"><span>—</span><span>3D Stereometriya laboratoriyasi</span></li>
+                  <li class="flex items-start gap-2.5 text-slate-500"><span>—</span><span>Barcha 100× misol va masalalar tahlili</span></li>
+                </ul>
+              </div>
+              <button id="bill-btn-free" type="button" disabled
+                class="w-full py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400 text-xs sm:text-sm font-bold cursor-not-allowed">
+                Faol tarifingiz
+              </button>
+            </div>
+
+            <!-- PRO CARD -->
+            <div class="relative rounded-2xl bg-gradient-to-b from-cyan-950/45 via-slate-900/90 to-slate-900/95 border-2 border-cyan-400/60 p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl shadow-cyan-500/15">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">O‘quvchilar tanlovi</span>
+                  <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">OMMABOP</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-white">Pro</h3>
+                  <p class="text-xs text-slate-300 mt-1">Chuqur mashqlar, barcha misollar va cheksiz testlar</p>
+                </div>
+                <div class="pt-1 pb-2 border-b border-cyan-500/25">
+                  <div id="bill-price-pro" class="text-2xl sm:text-3xl font-extrabold text-cyan-200 font-mono">29 000 so‘m</div>
+                  <div id="bill-sub-pro" class="text-xs text-cyan-300/80 mt-0.5">/ oyiga</div>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                  <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>Barcha 1560+ mavzu va formulalar</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>Har bir mavzuda 2× ko‘p misol (200 ta)</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>Har bir mavzuda 2× ko‘p masala (200 ta)</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>Cheksiz Tezkor Testlar va statistika</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>Kengaytirilgan Pro tushuntirishlar + 5 ta maxsus ikonka</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold">✓</span><span>Profil uchun Pro nishoni</span></li>
+                </ul>
+              </div>
+              <button type="button" id="bill-btn-pro" onclick="selectBillingPlan('pro')"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition">
+                Pro tarifini tanlash →
+              </button>
+            </div>
+
+            <!-- PREMIUM CARD -->
+            <div class="relative rounded-2xl bg-gradient-to-b from-amber-950/35 via-violet-950/35 to-slate-900/95 border-2 border-amber-400/60 p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl shadow-amber-500/15">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">Maksimal daraja</span>
+                  <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">👑 ENG TO‘LIQ</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-white">Premium</h3>
+                  <p class="text-xs text-slate-300 mt-1">Imtihon va olimpiadaga to‘liq tayyorgarlik uchun</p>
+                </div>
+                <div class="pt-1 pb-2 border-b border-amber-500/25">
+                  <div id="bill-price-premium" class="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-amber-200 via-yellow-300 to-violet-200 bg-clip-text text-transparent font-mono">59 000 so‘m</div>
+                  <div id="bill-sub-premium" class="text-xs text-amber-300/80 mt-0.5">/ oyiga</div>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                  <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span><span><strong>Pro tarifidagi barcha imkoniyatlar to‘liq ochiq</strong></span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span><span>Professional uzun akademik monografiya + 3× (300 ta) misol/masala</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span><span>Sovg‘a «Kitoblar» bo‘limi (o‘qish va yuklab olish)</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span><span>10 ta maxsus Pro + Premium profil ikonkasi</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span><span>Barcha darajalar uchun rasmiy sertifikatlar</span></li>
+                  <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span><span>Premium toj nishoni va ustuvor yordam</span></li>
+                </ul>
+              </div>
+              <button type="button" id="bill-btn-premium" onclick="selectBillingPlan('premium')"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-violet-500 hover:from-amber-300 hover:to-violet-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/25 transition">
+                Premium tarifini tanlash →
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Footer Trust Bar -->
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/90 px-4 py-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="text-sky-400">✈</span> Telegram bot orqali tezkor tasdiqlash</span>
+            <span class="flex items-center gap-1.5"><span class="text-emerald-400">🛡</span> Xavfsiz bulutli sinxronlash</span>
+            <span class="flex items-center gap-1.5"><span class="text-amber-400">★</span> Barcha qurilmalarda (Web + Android APK)</span>
+          </div>
+        </div>
+
+        <!-- STEP 2: PAYMENT CHECKOUT -->
+        <div id="pricing-step-checkout" class="hidden space-y-5 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="backToPricingPlans()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>←</span><span>Tariflarga qaytish</span>
+            </button>
+            <span class="text-xs font-mono text-slate-400">2 / 2 • To‘lovni rasmiylashtirish</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Payment Method & Instructions -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
+                <div class="text-sm font-bold text-white">To‘lov usulini tanlang</div>
+
+                <!-- Telegram Bot Option (Active) -->
+                <div class="rounded-xl bg-sky-500/10 border-2 border-sky-400/60 p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="text-sm font-bold text-white">Telegram Bot orqali to‘lov</div>
+                        <div class="text-xs text-sky-200/80">Chek yuborish va tezkor faollashtirish</div>
+                      </div>
+                    </div>
+                    <span class="w-5 h-5 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                  </div>
+
+                  <div class="rounded-xl bg-[#071020] border border-slate-800 p-3.5 space-y-2 text-xs text-slate-300">
+                    <div class="font-semibold text-slate-200">Qanday ishlaydi:</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-400">
+                      <li>Pastdagi tugmani bosib rasmiy Telegram botimizga o‘tasiz.</li>
+                      <li>Bot ko‘rsatgan rekvizitga to‘lov qilib, chek rasmini yuborasiz.</li>
+                      <li>Tasdiqlangach, hisobingizda tarif avtomatik faollashadi.</li>
+                    </ol>
+                  </div>
+                </div>
+
+                <!-- Click / Payme (Coming Soon) -->
+                <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 flex items-center justify-between gap-3 opacity-60">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 font-mono text-xs font-bold shrink-0">CARD</div>
+                    <div>
+                      <div class="text-sm font-semibold text-slate-300">Click / Payme (avtomatik)</div>
+                      <div class="text-xs text-slate-500">Uzcard, Humo, Visa orqali to‘g‘ridan-to‘g‘ri</div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-400">TEZ KUNDA</span>
+                </div>
+              </div>
+
+              <!-- Promo Code Box -->
+              <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5">
+                <label for="chk-promo-input" class="block text-xs font-semibold text-slate-300 mb-2">Promo kodingiz bormi?</label>
+                <div class="flex gap-2">
+                  <input id="chk-promo-input" type="text" placeholder="Masalan: MATH2026"
+                    class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                  <button type="button" onclick="applyBillingPromo()"
+                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition shrink-0">
+                    Qo‘llash
+                  </button>
+                </div>
+                <div id="chk-promo-msg" class="hidden"></div>
+              </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="lg:col-span-5 rounded-2xl bg-gradient-to-b from-slate-900/95 to-[#091224] border border-slate-700/80 p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                <div>
+                  <div class="text-[11px] font-mono text-slate-400 uppercase">Tanlangan tarif</div>
+                  <div id="chk-plan-name" class="text-lg font-extrabold text-white mt-0.5">MathSpace Pro</div>
+                </div>
+                <span id="chk-plan-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">OMMABOP</span>
+              </div>
+
+              <div class="space-y-2 text-xs sm:text-sm">
+                <div class="flex items-center justify-between text-slate-400">
+                  <span>Muddat</span>
+                  <span id="chk-plan-period" class="text-slate-200 font-medium text-right">1 oy (Oylik obuna)</span>
+                </div>
+                <div class="flex items-center justify-between text-slate-400">
+                  <span>Tarif narxi</span>
+                  <span id="chk-subtotal" class="font-mono text-slate-200">29 000 so‘m</span>
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                  <span class="font-bold text-white">Jami to‘lov</span>
+                  <span id="chk-total" class="text-xl font-extrabold font-mono text-emerald-300">29 000 so‘m</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/80">
+                <div class="text-[11px] font-semibold text-slate-400 mb-2">Tarifga kiritilgan:</div>
+                <ul id="chk-plan-features" class="space-y-1.5"></ul>
+              </div>
+
+              <div id="chk-status-notice" class="hidden"></div>
+
+              <button type="button" id="chk-pay-btn" onclick="submitTelegramPayment()"
+                class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-violet-600 hover:from-sky-400 hover:to-violet-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+                </svg>
+                <span id="chk-pay-btn-text">Telegram orqali to‘lash (29 000 so‘m)</span>
+              </button>
+
+              <p class="text-[11px] text-center text-slate-500 leading-relaxed">
+                Telegram bot orqali chek yuborilgach, admin tasdiqlashi bilan tarif avtomatik faollashadi.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ==================== BOOK READER MODAL (PREMIUM) ==================== -->
+  <div id="book-reader-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md" onclick="if(event.target===this) closeBookReader()">
+    <div class="w-full max-w-5xl max-h-[94dvh] rounded-3xl bg-[#080f1e] border border-amber-400/40 shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800 bg-[#0b1326] flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div id="br-title" class="text-base sm:text-lg font-extrabold text-white truncate">Kitob nomi</div>
+          <div id="br-meta" class="text-xs text-slate-400 truncate">Muallif</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="br-open-external" href="#" target="_blank" rel="noopener"
+            class="hidden px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition">
+            ↗ Yangi oynada
+          </a>
+          <button type="button" onclick="downloadBookFile()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-bold transition">⬇ Yuklab olish</button>
+          <button type="button" onclick="closeBookReader()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+        </div>
+      </div>
+      <div id="br-content" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOK ADMIN MODAL (ADD / EDIT) ==================== -->
+  <div id="book-admin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md" onclick="if(event.target===this) closeBookAdminModal()">
+    <div class="w-full max-w-2xl max-h-[92dvh] rounded-3xl bg-[#080f1e] border border-amber-400/45 shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-800 bg-[#0b1326] flex items-center justify-between gap-3 shrink-0">
+        <div id="bk-admin-modal-title" class="text-base sm:text-lg font-extrabold text-white">📚 Yangi kitob qo‘shish</div>
+        <button type="button" onclick="closeBookAdminModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveBookFromAdminModal(event)" class="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
+        <div id="bk-admin-feedback" class="hidden"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5 sm:col-span-2">
+            <label for="bk-f-title" class="block text-xs font-semibold text-slate-300">Kitob nomi *</label>
+            <input id="bk-f-title" type="text" required placeholder="Masalan: Algebra: Noldan Olimpiadagacha"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="bk-f-author" class="block text-xs font-semibold text-slate-300">Muallif</label>
+            <input id="bk-f-author" type="text" placeholder="MathSpace"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="bk-f-category" class="block text-xs font-semibold text-slate-300">Kategoriya</label>
+            <select id="bk-f-category"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="Algebra">Algebra</option>
+              <option value="Geometriya">Geometriya</option>
+              <option value="Olimpiada">Olimpiada</option>
+              <option value="Analiz">Analiz</option>
+              <option value="Spravochnik">Spravochnik</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="bk-f-pages" class="block text-xs font-semibold text-slate-300">Betlar soni (ixtiyoriy)</label>
+            <input id="bk-f-pages" type="number" min="0" placeholder="180"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="bk-f-badge" class="block text-xs font-semibold text-slate-300">Nishon (Badge)</label>
+            <input id="bk-f-badge" type="text" placeholder="SOVG‘A"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="space-y-1.5 sm:col-span-2">
+            <label for="bk-f-subtitle" class="block text-xs font-semibold text-slate-300">Qisqa tavsif</label>
+            <textarea id="bk-f-subtitle" rows="2" placeholder="Kitob nima haqida ekanini qisqacha yozing..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+          </div>
+
+          <div class="space-y-1.5 sm:col-span-2">
+            <label for="bk-f-file" class="block text-xs font-semibold text-slate-300">Kitob fayli (PDF / Google Drive havola) *</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="bk-f-file" type="text" required placeholder="https://drive.google.com/file/d/... yoki PDF yuklang"
+                class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <label class="px-3.5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold cursor-pointer text-center shrink-0 transition">
+                ⬆ PDF yuklash
+                <input type="file" accept=".pdf,application/pdf" class="hidden" onchange="handleBookFileUpload(this, 'bk-f-file', 'pdfs')" />
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-500">Google Drive havolasini qo‘ysangiz (Hamma ko‘ra oladigan / Anyone with the link), ilova ichida o‘qish va yuklab olish avtomatik ishlaydi.</p>
+          </div>
+
+          <div class="space-y-1.5 sm:col-span-2">
+            <label for="bk-f-cover" class="block text-xs font-semibold text-slate-300">Muqova rasmi URL (ixtiyoriy)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="bk-f-cover" type="text" placeholder="Bo‘sh qoldirsangiz chiroyli gradient muqova chiqadi"
+                class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <label class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer text-center shrink-0 transition">
+                🖼 Rasm yuklash
+                <input type="file" accept="image/*" class="hidden" onchange="handleBookFileUpload(this, 'bk-f-cover', 'covers')" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeBookAdminModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Bekor qilish</button>
+          <button id="bk-admin-save-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-violet-500 hover:from-amber-300 hover:to-violet-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+            ✓ Kitobni saqlash
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CERTIFICATE PREVIEW MODAL ==================== -->
+  <div id="certificate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md" onclick="if(event.target===this) closeCertificateModal()">
+    <div class="w-full max-w-4xl rounded-3xl bg-[#080f1e] border border-emerald-400/40 shadow-2xl overflow-hidden flex flex-col fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-800 bg-[#0b1326] flex items-center justify-between gap-3">
+        <div class="text-sm sm:text-base font-extrabold text-white">🏅 Rasmiy MathSpace Sertifikati</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadCertificatePNG()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">⬇ PNG yuklab olish</button>
+          <button type="button" onclick="closeCertificateModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-6 bg-slate-950 flex items-center justify-center">
+        <canvas id="cert-preview-canvas" class="w-full max-h-[70dvh] object-contain rounded-xl border border-slate-800 shadow-2xl"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULAR SCRIPTS ==================== -->
+  <script src="js/state.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/problems.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-auth.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/billing.js"></script>
+  <script src="js/books.js"></script>
+  <script src="js/certificates.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/init.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !window.Capacitor) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

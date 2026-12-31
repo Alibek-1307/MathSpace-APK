@@ -1,0 +1,26 @@
+{
+  "name": "MathSpace — Algebra va Geometriya",
+  "short_name": "MathSpace",
+  "description": "Algebra va Geometriya interaktiv ensiklopediyasi, 100+ misol va masalalar, 2D/3D laboratoriyalar va testlar.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060a14",
+  "theme_color": "#060a14",
+  "lang": "uz",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
